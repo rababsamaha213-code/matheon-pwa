@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="MATHEON - منصة تفاعلية لدراسة أساسيات الرياضيات">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MATHEON | أساسيات الرياضيات</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/App.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <section id="intro" class="intro-screen">
+    <div class="intro-orbit orbit-one"></div>
+    <div class="intro-orbit orbit-two"></div>
+    <div class="intro-content">
+      <div class="intro-symbol">∑</div>
+      <div class="intro-kicker">THE SCIENCE OF MATHEMATICS</div>
+      <h1>MATHEON</h1>
+      <p>Where logic meets brilliance</p>
+      <div class="intro-line"></div>
+      <div class="intro-credit">إعداد وتصميم <strong>رباب سماحه</strong></div>
+      <button id="enterApp" class="gold-button intro-button">ابدئي رحلتك <span>←</span></button>
+    </div>
+    <div class="intro-footer">ALEXANDRIA UNIVERSITY · FACULTY OF AGRICULTURE</div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <header class="topbar">
+      <button class="brand" data-page="home" aria-label="الرئيسية">
+        <span class="brand-mark">∑</span>
+        <span class="brand-text">MATHEON<small>MATHEMATICS PLATFORM</small></span>
+      </button>
+      <div class="topbar-side">
+        <span class="online-indicator"><i></i> منصة تعليمية</span>
+        <button id="themeButton" class="icon-button" title="تغيير المظهر">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="page-home" class="page active">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">FACULTY OF AGRICULTURE · ALEXANDRIA</span>
+            <h1>أهلاً بك في عالم<br><span>الرياضيات</span></h1>
+            <p>افهم الفكرة، أتقن القانون، وطبّق بثقة. رحلتك في أساسيات الرياضيات تبدأ من هنا.</p>
+            <div class="doctor-line"><span class="doctor-icon">✦</span><span>إشراف الدكتور <strong>محمد نصر</strong></span></div>
+            <button class="gold-button" data-page="lessons">ابدئي المذاكرة <span>←</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="math-ring ring-a"></div>
+            <div class="math-ring ring-b"></div>
+            <div class="math-core">∫</div>
+            <span class="math-float float-a">π</span>
+            <span class="math-float float-b">∞</span>
+            <span class="math-float float-c">√x</span>
+            <span class="math-float float-d">∑</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">▤</span><strong id="lessonCount">6</strong><small>وحدات تعليمية</small></article>
+          <article class="stat-card"><span class="stat-icon">∑</span><strong id="lawCount">12+</strong><small>قوانين أساسية</small></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><strong id="progressPercent">0%</strong><small>نسبة إنجازك</small></article>
+        </div>
+
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">YOUR LEARNING PATH</span><h2>ابدئي من هنا</h2></div><button class="text-button" data-page="lessons">كل المحاضرات ←</button></div>
+          <div id="homeLessons" class="lesson-grid"></div>
+        </section>
+
+        <section class="welcome-note">
+          <span class="note-symbol">✧</span>
+          <div><strong>خطوة صغيرة كل يوم تصنع فرقًا كبيرًا.</strong><p>ذاكري بفهم، وراجعي باستمرار، واختبري نفسك بعد كل وحدة.</p></div>
+        </section>
+      </section>
+
+      <section id="page-lessons" class="page">
+        <div class="page-heading"><span class="eyebrow">COURSE CONTENT</span><h1>المحاضرات التعليمية</h1><p>اختاري الوحدة لعرض شرحها وقوانينها وأمثلتها.</p></div>
+        <div id="allLessons" class="lesson-grid"></div>
+      </section>
+
+      <section id="page-detail" class="page">
+        <button class="back-button" data-page="lessons">→ العودة للمحاضرات</button>
+        <div id="lessonDetail"></div>
+      </section>
+
+      <section id="page-laws" class="page">
+        <div class="page-heading"><span class="eyebrow">FORMULA LIBRARY</span><h1>مكتبة القوانين</h1><p>مرجع سريع لأهم القواعد الرياضية.</p></div>
+        <input id="lawSearch" class="search-input" type="search" placeholder="ابحثي عن قانون...">
+        <div id="lawsList" class="laws-list"></div>
+      </section>
+
+      <section id="page-quiz" class="page">
+        <div class="page-heading"><span class="eyebrow">TEST YOUR KNOWLEDGE</span><h1>اختبري مستواك</h1><p>أسئلة تدريبية تساعدك على تثبيت المعلومات.</p></div>
+        <div id="quizStart" class="quiz-start">
+          <div class="quiz-emblem">?</div>
+          <h2>هل أنتِ مستعدة للتحدي؟</h2>
+          <p>اختاري عدد الأسئلة وابدئي الاختبار.</p>
+          <div class="quiz-options">
+            <button class="quiz-size selected" data-size="5">5 أسئلة</button>
+            <button class="quiz-size" data-size="10">10 أسئلة</button>
+          </div>
+          <button id="startQuiz" class="gold-button">ابدئي الاختبار ←</button>
+        </div>
+        <div id="quizArea" class="quiz-area hidden"></div>
+        <div id="quizResult" class="quiz-result hidden"></div>
+      </section>
+
+      <section id="page-calculator" class="page">
+        <div class="page-heading"><span class="eyebrow">SMART CALCULATOR</span><h1>الحاسبة الرياضية</h1><p>حساب العمليات الحسابية الأساسية بأمان.</p></div>
+        <div class="calculator">
+          <div class="calculator-screen"><small id="calcHistory">MATHEON CALCULATOR</small><output id="calcDisplay">0</output></div>
+          <div class="calculator-keys">
+            <button class="calc-key clear" data-key="AC">AC</button>
+            <button class="calc-key" data-key="(">(</button>
+            <button class="calc-key" data-key=")">)</button>
+            <button class="calc-key operator" data-key="÷">÷</button>
+            <button class="calc-key" data-key="7">7</button>
+            <button class="calc-key" data-key="8">8</button>
+            <button class="calc-key" data-key="9">9</button>
+            <button class="calc-key operator" data-key="×">×</button>
+            <button class="calc-key" data-key="4">4</button>
+            <button class="calc-key" data-key="5">5</button>
+            <button class="calc-key" data-key="6">6</button>
+            <button class="calc-key operator" data-key="-">−</button>
+            <button class="calc-key" data-key="1">1</button>
+            <button class="calc-key" data-key="2">2</button>
+            <button class="calc-key" data-key="3">3</button>
+            <button class="calc-key operator" data-key="+">+</button>
+            <button class="calc-key" data-key="0">0</button>
+            <button class="calc-key" data-key=".">.</button>
+            <button class="calc-key" data-key="back">⌫</button>
+            <button class="calc-key equals" data-key="=">=</button>
+          </div>
+        </div>
+        <p class="calculator-hint">الحاسبة تدعم الجمع والطرح والضرب والقسمة والأقواس.</p>
+      </section>
+
+      <section id="page-about" class="page">
+        <div class="page-heading"><span class="eyebrow">ABOUT MATHEON</span><h1>عن المنصة</h1><p>مساحة تعليمية تجمع الشرح والتطبيق والمراجعة.</p></div>
+        <div class="about-card">
+          <div class="about-logo">∑</div><h2>MATHEON</h2><span class="about-subtitle">THE SCIENCE OF MATHEMATICS</span>
+          <p>منصة تعليمية تفاعلية لمقرر أساسيات الرياضيات (05101)، صُممت لتنظيم الموضوعات الرياضية وتسهيل مراجعتها من خلال الشرح والقوانين والتدريبات.</p>
+          <div class="about-details"><div><small>إشراف الدكتور</small><strong>محمد نصر</strong></div><div><small>إعداد وتصميم</small><strong>رباب سماحه</strong></div><div><small>الكلية</small><strong>كلية الزراعة – جامعة الإسكندرية</strong></div><div><small>القسم</small><strong>الهندسة الزراعية والنظم الحيوية</strong></div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home"><span>⌂</span><small>الرئيسية</small></button>
+      <button class="nav-item" data-page="lessons"><span>▤</span><small>المحاضرات</small></button>
+      <button class="nav-item" data-page="laws"><span>∑</span><small>القوانين</small></button>
+      <button class="nav-item" data-page="quiz"><span>✓</span><small>الاختبارات</small></button>
+      <button class="nav-item" data-page="about"><span>✦</span><small>المزيد</small></button>
+    </nav>
+    <footer class="site-footer">MATHEON © 2026 · إعداد وتصميم <strong>رباب سماحه</strong></footer>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/src/App.jsx"></script>
+</body>
+</html>

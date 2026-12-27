@@ -1,0 +1,12 @@
+{
+  "name": "MATHEON",
+  "short_name": "MATHEON",
+  "description": "منصة أساسيات الرياضيات التفاعلية",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#080706",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}
