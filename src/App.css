@@ -1647,3 +1647,70 @@ body::before {
     animation: none;
   }
 }
+/* MATHEON GRAPH LAB - FIXED VIEWPORT */
+#page-graphlab {
+  padding-bottom: 150px !important;
+  min-height: 100vh;
+}
+
+#page-graphlab .graph-layout {
+  align-items: start;
+}
+
+#page-graphlab canvas {
+  display: block;
+  max-width: 100%;
+}
+
+.bottom-nav {
+  z-index: 1000;
+}
+/* MATHEON 3D LAB */
+.graph-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.graph-mode-switch button {
+  flex: 1;
+  min-width: 150px;
+}
+
+#graph3DPanel {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid rgba(233,189,99,.25);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #171812, #0d0e0b);
+}
+
+#matheon3DCanvas {
+  display: block;
+  width: 100%;
+  height: 480px;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#matheon3DCanvas:active {
+  cursor: grabbing;
+}
+
+#graph3DPanel .graph-tip {
+  margin: 15px 0;
+  color: #c8b987;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  #matheon3DCanvas {
+    height: 360px;
+  }
+
+  #graph3DPanel {
+    padding: 12px;
+  }
+}

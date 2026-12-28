@@ -1,6 +1,9 @@
 
 "use strict";
 
+import './index.css';
+import './App.css';
+import './math-engine.js';
 const lessons = [
   {
     id: 1, icon: "▦", title: "المصفوفات والمحددات",
@@ -480,7 +483,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 
 /* ================= MATHEON GRAPH LAB ================= */
-(function initMatheonGraphLab() {
+function initMatheonGraphLab() {
   const shell = document.querySelector(".app-shell");
   const nav = document.querySelector(".bottom-nav");
   if (!shell || !nav || document.getElementById("page-graphlab")) return;
@@ -560,6 +563,35 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     </div>
 
     <div class="graph-results">
+    <div class="graph-mode-switch">
+  <button type="button" class="gold-button" id="mode2D">الرسم ثنائي الأبعاد 2D</button>
+  <button type="button" class="gold-button" id="mode3D">المعمل ثلاثي الأبعاد 3D</button>
+</div>
+
+<section id="graph3DPanel" class="graph-panel hidden">
+  <div class="graph-topline">
+    <div>
+      <span class="eyebrow">MATHEON 3D ENGINE</span>
+      <h2>الأسطح الرياضية ثلاثية الأبعاد</h2>
+    </div>
+    <span class="graph-live"><i></i> تفاعلي</span>
+  </div>
+
+  <label class="graph-label" for="surfaceType">اختاري السطح الرياضي</label>
+  <select id="surfaceType" class="graph-select">
+    <option value="paraboloid">السطح المكافئ: z = x² + y²</option>
+    <option value="saddle">سطح سرجي: z = x² − y²</option>
+    <option value="wave">سطح متموج: z = sin(x) cos(y)</option>
+    <option value="cone">سطح مخروطي: z = √(x² + y²)</option>
+  </select>
+
+  <div class="graph-canvas-wrap">
+    <canvas id="matheon3DCanvas" aria-label="سطح رياضي ثلاثي الأبعاد"></canvas>
+  </div>
+
+  <p class="graph-tip">اسحبي داخل الرسم لتدوير السطح، واستخدمي عجلة الماوس للتكبير والتصغير.</p>
+  <button type="button" class="gold-button" id="reset3D">إعادة زاوية العرض ↺</button>
+</section>
       <div class="graph-result-card">
         <small>معادلة الدالة</small>
         <strong id="graphEquation" dir="ltr">y = x</strong>
@@ -594,8 +626,18 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   navButton.dataset.page = "graphlab";
   navButton.innerHTML = "<span>∿</span><small>الرسوم</small>";
   nav.appendChild(navButton);
+  navButton.addEventListener("click", () => {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      draw();
+    });
+  });
+});
 
   const canvas = page.querySelector("#matheonGraph");
+  canvas.style.display = "block";
+canvas.style.width = "100%";
+canvas.style.height = "420px";
   const ctx = canvas.getContext("2d");
 
   const controls = {
@@ -645,6 +687,178 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       tip: "غيّري A لملاحظة السعة، وغيّري B لملاحظة عدد الموجات."
     }
   };
+    /* ============ MATHEON 3D SURFACE ENGINE ============ */
+
+  const canvas3D = page.querySelector("#matheon3DCanvas");
+  const ctx3D = canvas3D.getContext("2d");
+
+  let angleY = -0.65;
+  let angleX = 0.85;
+  let zoom3D = 1;
+  let dragging3D = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+
+  function surfaceFunction(x, y) {
+    const type = page.querySelector("#surfaceType").value;
+
+    if (type === "paraboloid") return (x*x + y*y) * 0.35;
+    if (type === "saddle") return (x*x - y*y) * 0.3;
+    if (type === "wave") return Math.sin(x) * Math.cos(y) * 1.5;
+    if (type === "cone") return Math.sqrt(x*x + y*y) * 0.8;
+
+    return 0;
+  }
+
+  function draw3D() {
+    if (!canvas3D || page.querySelector("#graph3DPanel").classList.contains("hidden")) return;
+
+    const rect = canvas3D.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = rect.width;
+    const height = rect.height;
+
+    canvas3D.width = Math.round(width * ratio);
+    canvas3D.height = Math.round(height * ratio);
+
+    ctx3D.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx3D.clearRect(0, 0, width, height);
+
+    const cx = width / 2;
+    const cy = height / 2 + 15;
+    const scale = Math.min(width, height) * 0.105 * zoom3D;
+
+    ctx3D.fillStyle = "#11130f";
+    ctx3D.fillRect(0, 0, width, height);
+
+    function project(x, y, z) {
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const cosX = Math.cos(angleX);
+      const sinX = Math.sin(angleX);
+
+      const rotatedX = x * cosY - y * sinY;
+      const rotatedY = x * sinY + y * cosY;
+
+      const vertical = rotatedY * cosX - z * sinX;
+      const depth = rotatedY * sinX + z * cosX;
+
+      return {
+        x: cx + rotatedX * scale,
+        y: cy - vertical * scale,
+        depth
+      };
+    }
+
+    const min = -4;
+    const max = 4;
+    const step = 0.25;
+
+    // شبكة السطح في اتجاه X
+    for (let x = min; x <= max + 0.001; x += step) {
+      ctx3D.beginPath();
+
+      for (let y = min; y <= max + 0.001; y += step) {
+        const point = project(x, y, surfaceFunction(x, y));
+
+        if (y === min) ctx3D.moveTo(point.x, point.y);
+        else ctx3D.lineTo(point.x, point.y);
+      }
+
+      ctx3D.strokeStyle = "rgba(233,189,99,.68)";
+      ctx3D.lineWidth = 0.8;
+      ctx3D.stroke();
+    }
+
+    // شبكة السطح في اتجاه Y
+    for (let y = min; y <= max + 0.001; y += step) {
+      ctx3D.beginPath();
+
+      for (let x = min; x <= max + 0.001; x += step) {
+        const point = project(x, y, surfaceFunction(x, y));
+
+        if (x === min) ctx3D.moveTo(point.x, point.y);
+        else ctx3D.lineTo(point.x, point.y);
+      }
+
+      ctx3D.strokeStyle = "rgba(115,216,193,.55)";
+      ctx3D.lineWidth = 0.8;
+      ctx3D.stroke();
+    }
+
+    // اسم الوضع الحالي
+    ctx3D.fillStyle = "#f2d995";
+    ctx3D.font = "bold 13px Arial";
+    ctx3D.textAlign = "center";
+    ctx3D.fillText("MATHEON 3D SURFACE", cx, 22);
+  }
+
+  // تدوير السطح بالسحب
+  canvas3D.addEventListener("pointerdown", event => {
+    dragging3D = true;
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+    canvas3D.setPointerCapture(event.pointerId);
+  });
+
+  canvas3D.addEventListener("pointermove", event => {
+    if (!dragging3D) return;
+
+    const dx = event.clientX - lastPointerX;
+    const dy = event.clientY - lastPointerY;
+
+    angleY += dx * 0.008;
+    angleX += dy * 0.008;
+
+    angleX = Math.max(-1.5, Math.min(1.5, angleX));
+
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+
+    draw3D();
+  });
+
+  function stopDragging3D() {
+    dragging3D = false;
+  }
+
+  canvas3D.addEventListener("pointerup", stopDragging3D);
+  canvas3D.addEventListener("pointercancel", stopDragging3D);
+  canvas3D.addEventListener("lostpointercapture", stopDragging3D);
+
+  // التكبير والتصغير
+  canvas3D.addEventListener("wheel", event => {
+    event.preventDefault();
+    zoom3D *= event.deltaY < 0 ? 1.1 : 0.9;
+    zoom3D = Math.max(0.5, Math.min(2.5, zoom3D));
+    draw3D();
+  }, { passive: false });
+
+  page.querySelector("#surfaceType").addEventListener("change", draw3D);
+
+  page.querySelector("#reset3D").addEventListener("click", () => {
+    angleY = -0.65;
+    angleX = 0.85;
+    zoom3D = 1;
+    draw3D();
+  });
+
+  page.querySelector("#mode2D").addEventListener("click", () => {
+    page.querySelector(".graph-layout").classList.remove("hidden");
+    page.querySelector("#graph3DPanel").classList.add("hidden");
+    draw();
+  });
+
+  page.querySelector("#mode3D").addEventListener("click", () => {
+    page.querySelector(".graph-layout").classList.add("hidden");
+    page.querySelector("#graph3DPanel").classList.remove("hidden");
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(draw3D);
+    });
+  });
 
   function getValues() {
     return {
@@ -868,13 +1082,48 @@ controls.c.value = 0;
     draw();
   });
 
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(draw).observe(canvas.parentElement);
-  } else {
-    window.addEventListener("resize", draw);
-  }
+ if ("ResizeObserver" in window) {
+  const graphObserver = new ResizeObserver(() => {
+    draw();
+  });
+
+  graphObserver.observe(canvas.parentElement);
+  graphObserver.observe(page);
+}
+
+window.addEventListener("resize", draw);
 
   draw();
+  requestAnimationFrame(() => {
+  requestAnimationFrame(draw);
+});
   console.log("MATHEON GRAPH LAB initialized.");
-})();
+}
+// انتظار ظهور واجهة التطبيق قبل إنشاء المعمل
+function waitForMatheonGraphLab() {
+  const tryInit = () => {
+    if (document.getElementById("page-graphlab")) return true;
+
+    const shell = document.querySelector(".app-shell");
+    const nav = document.querySelector(".bottom-nav");
+
+    if (!shell || !nav) return false;
+
+    initMatheonGraphLab();
+    return true;
+  };
+
+  if (tryInit()) return;
+
+  const observer = new MutationObserver(() => {
+    if (tryInit()) observer.disconnect();
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+}
+
+waitForMatheonGraphLab();
 
